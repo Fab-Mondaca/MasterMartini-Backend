@@ -1,0 +1,7 @@
+target/
+.idea/
+*.iml
+.vscode/
+variables-entorno.ps1
+.env
+variables-entorno.sh
