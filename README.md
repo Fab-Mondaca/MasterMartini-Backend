@@ -18,7 +18,7 @@ Microservicios **Spring Boot** de la aplicación Android *Martini Food Labs*, de
 8. [Requisitos](#requisitos)
 9. [Configuración](#configuración)
 10. [Cómo ejecutar el backend](#cómo-ejecutar-el-backend)
-11. [Probar con Swagger o curl](#probar-con-swagger-o-curl)
+11. [Probar con Swagger](#probar-con-swagger)
 12. [Uso desde la app Android](#uso-desde-la-app-android)
 13. [Pruebas unitarias](#pruebas-unitarias)
 14. [Estructura del repositorio](#estructura-del-repositorio)
@@ -167,36 +167,19 @@ cd ms-guardados   && ./mvnw spring-boot:run   # 8092
 cd ms-intereses   && ./mvnw spring-boot:run   # 8093
 ```
 
-Comprobar que están vivos:
+Comprobar que están vivos, abriendo en el navegador `http://localhost:<puerto>/api/v1/estado` (8090, 8091, 8092 y 8093); cada uno responde `{"estado":"ok","servicio":"ms-..."}`.
 
-```
-curl http://localhost:8090/api/v1/estado
-curl http://localhost:8091/api/v1/estado
-curl http://localhost:8092/api/v1/estado
-curl http://localhost:8093/api/v1/estado
-```
+## Probar con Swagger
 
-## Probar con Swagger o curl
+Swagger de cada servicio: `http://localhost:<puerto>/doc/swagger-ui.html` (8090, 8091, 8092 y 8093).
 
-Swagger de cada servicio: `http://localhost:<puerto>/doc/swagger-ui.html` (botón **Authorize** para pegar el token).
-
-```
-# 1) Registro (devuelve el token)
-curl -X POST http://localhost:8090/api/v1/auth/registro -H "Content-Type: application/json" \
-  -d '{"nombre":"Ana Perez","correo":"ana@correo.cl","telefono":"+56912345678","rutEmpresa":"12.345.678-5","tipoNegocio":"Panaderia","password":"abc123"}'
-
-# 2) Catálogo (público)
-curl "http://localhost:8091/api/v1/contenidos?tipo=CURSO"
-
-# 3) Guardar un contenido (con el token del paso 1)
-curl -X POST http://localhost:8092/api/v1/guardados -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" -d '{"contenidoId":3}'
-
-# 4) Encuesta de intereses
-curl -X PUT http://localhost:8093/api/v1/intereses/mios -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" \
-  -d '{"tamanoNegocio":"PEQUENO","categorias":["Chocolatería"],"tiposPreferidos":["CURSO"],"aceptaInvitaciones":true}'
-```
+1. **Registro:** en `ms-usuarios` (8090), `POST /auth/registro` con
+   `{"nombre":"Ana Perez","correo":"ana@correo.cl","telefono":"+56912345678","rutEmpresa":"12.345.678-5","tipoNegocio":"Panaderia","password":"abc123"}` → `201` con el token.
+2. **Autorizar:** copia el `token`, pulsa **Authorize** (arriba a la derecha) y pégalo. Prueba `GET /usuarios/me` → `200`.
+3. **Catálogo:** en `ms-contenidos` (8091), `GET /contenidos` (14 items) y `GET /contenidos?tipo=CURSO`.
+4. **Guardados:** en `ms-guardados` (8092), pulsa **Authorize** con el mismo token y haz `POST /guardados` con `{"contenidoId":3}` → `201`; repetirlo → `409`; con `999` → `404`.
+5. **Intereses:** en `ms-intereses` (8093), `PUT /intereses/mios` con
+   `{"tamanoNegocio":"PEQUENO","categorias":["Chocolatería"],"tiposPreferidos":["CURSO"],"aceptaInvitaciones":true}`.
 
 Casos comprobados en Swagger: registro (201), registro repetido (409), RUT inválido (400 con `campos`), login, `GET /usuarios/me` con token (200), catálogo (14 contenidos) y filtro `?tipo=CURSO`.
 
