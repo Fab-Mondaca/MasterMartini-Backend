@@ -2,9 +2,9 @@
 
 Microservicios **Spring Boot** de la aplicación Android *Martini Food Labs*, desarrollada para **Master Martini Chile SPA** (Evaluación 3 · DSY1105 · Duoc UC).
 
-- Frontend (app Android): https://github.com/Fab-Mondaca/Proyecto_DesarrolloAppMovil
-- Backend (este repositorio): _(pega aquí el link de este repo)_
-- Tablero Trello: _(pega aquí el link si lo usas)_
+- Frontend (app Android): https://github.com/Fab-Mondaca/MasterMartini-Fronted
+- Backend (este repositorio): https://github.com/Fab-Mondaca/MasterMartini-Backend
+- Historial de commits de desarrollo (versiones anteriores de la app): https://github.com/Fab-Mondaca/Proyecto_DesarrolloAppMovil
 
 ## Índice
 
@@ -26,8 +26,8 @@ Microservicios **Spring Boot** de la aplicación Android *Martini Food Labs*, de
 
 ## Integrante
 
-| Nombre | Rol |
-|---|---|
+| Nombre         | Rol                                         |
+| -------------- | ------------------------------------------- |
 | Fabián Mondaca | Desarrollo completo (app Android y backend) |
 
 ## ¿De qué trata el proyecto?
@@ -38,12 +38,12 @@ Master Martini Chile SPA necesita información **segmentada y actualizada** de l
 
 El backend se divide por **área de negocio**. Cada servicio es un proyecto Maven independiente, con su propia base de datos MySQL y su propio puerto.
 
-| Servicio | Puerto | Base de datos | Responsabilidad |
-|---|---|---|---|
-| `ms-usuarios` | **8090** | `mm_usuarios` | Registro, login (firma el JWT), perfil y administración de cuentas |
-| `ms-contenidos` | **8091** | `mm_contenidos` | Catálogo de recetas, videos y cursos, con filtros |
-| `ms-guardados` | **8092** | `mm_guardados` | "Mis guardados" con nota personal |
-| `ms-intereses` | **8093** | `mm_intereses` | Encuesta de intereses y segmentos para marketing |
+| Servicio        | Puerto   | Base de datos   | Responsabilidad                                                    | Consumido por la app |
+| --------------- | -------- | --------------- | ------------------------------------------------------------------ | -------------------- |
+| `ms-usuarios`   | **8090** | `mm_usuarios`   | Registro, login (firma el JWT), perfil y administración de cuentas | Sí                   |
+| `ms-contenidos` | **8091** | `mm_contenidos` | Catálogo de recetas, videos y cursos, con filtros                  | Sí                   |
+| `ms-guardados`  | **8092** | `mm_guardados`  | "Mis guardados" con nota personal                                  | No (siguiente etapa) |
+| `ms-intereses`  | **8093** | `mm_intereses`  | Encuesta de intereses y segmentos para marketing                   | No (siguiente etapa) |
 
 Comunicación entre servicios: `ms-guardados` consulta por HTTP (`RestClient`) a `ms-contenidos` (`GET /api/v1/contenidos/{id}/exists`) antes de guardar. Si el catálogo está caído responde `503`.
 
@@ -51,58 +51,57 @@ Comunicación entre servicios: `ms-guardados` consulta por HTTP (`RestClient`) a
 
 ## Endpoints
 
-Prefijo común: `/api/v1`. Todos los servicios exponen `GET /estado` (público) → `{"estado":"ok","servicio":"ms-..."}`.
-Las rutas protegidas requieren `Authorization: Bearer <token>`.
+Prefijo común: `/api/v1`. Todos los servicios exponen `GET /estado` (público) → `{"estado":"ok","servicio":"ms-..."}`. Las rutas protegidas requieren `Authorization: Bearer <token>`.
 
 ### ms-usuarios · puerto 8090
 
-| Método y ruta | Acceso | Descripción |
-|---|---|---|
-| `POST /auth/registro` | público | Crea un cliente y devuelve `{token, usuario}` |
-| `POST /auth/login` | público | Inicia sesión y devuelve `{token, usuario}` |
-| `GET /usuarios/me` | sesión | Mis datos |
-| `PUT /usuarios/me` | sesión | Edita nombre y teléfono |
-| `DELETE /usuarios/me` | sesión | Elimina mi cuenta |
-| `GET /usuarios` | ADMIN | Lista las cuentas |
-| `PUT /usuarios/{id}/rol` | ADMIN | Cambia el rol (`CLIENTE` / `ADMIN`) |
+| Método y ruta            | Acceso  | Descripción                                   |
+| ------------------------ | ------- | --------------------------------------------- |
+| `POST /auth/registro`    | público | Crea un cliente y devuelve `{token, usuario}` |
+| `POST /auth/login`       | público | Inicia sesión y devuelve `{token, usuario}`   |
+| `GET /usuarios/me`       | sesión  | Mis datos                                     |
+| `PUT /usuarios/me`       | sesión  | Edita nombre y teléfono                       |
+| `DELETE /usuarios/me`    | sesión  | Elimina mi cuenta                             |
+| `GET /usuarios`          | ADMIN   | Lista las cuentas                             |
+| `PUT /usuarios/{id}/rol` | ADMIN   | Cambia el rol (`CLIENTE` / `ADMIN`)           |
 
 ### ms-contenidos · puerto 8091
 
-| Método y ruta | Acceso | Descripción |
-|---|---|---|
+| Método y ruta                                           | Acceso  | Descripción                                                          |
+| ------------------------------------------------------- | ------- | -------------------------------------------------------------------- |
 | `GET /contenidos?tipo=&categoria=&nivel=&texto=&orden=` | público | Lista con filtros (`orden`: `destacados`, `alfabetico`, `masCortos`) |
-| `GET /contenidos/destacados` | público | Contenidos destacados |
-| `GET /contenidos/novedades` | público | Contenidos nuevos |
-| `GET /contenidos/categorias` | público | Categorías con cantidad |
-| `GET /contenidos/{id}` | público | Detalle (ingredientes, pasos, módulos) |
-| `GET /contenidos/{id}/exists` | público | `true` / `false` (lo usa ms-guardados) |
-| `POST /contenidos/{id}/visitas` | público | Suma una visita |
-| `POST /contenidos` | ADMIN | Crea contenido |
-| `PUT /contenidos/{id}` | ADMIN | Edita contenido |
-| `PUT /contenidos/{id}/destacado` | ADMIN | Marca o desmarca destacado |
-| `DELETE /contenidos/{id}` | ADMIN | Elimina contenido |
+| `GET /contenidos/destacados`                            | público | Contenidos destacados                                                |
+| `GET /contenidos/novedades`                             | público | Contenidos nuevos                                                    |
+| `GET /contenidos/categorias`                            | público | Categorías con cantidad                                              |
+| `GET /contenidos/{id}`                                  | público | Detalle (ingredientes, pasos, módulos)                               |
+| `GET /contenidos/{id}/exists`                           | público | `true` / `false` (lo usa ms-guardados)                               |
+| `POST /contenidos/{id}/visitas`                         | público | Suma una visita                                                      |
+| `POST /contenidos`                                      | ADMIN   | Crea contenido                                                       |
+| `PUT /contenidos/{id}`                                  | ADMIN   | Edita contenido                                                      |
+| `PUT /contenidos/{id}/destacado`                        | ADMIN   | Marca o desmarca destacado                                           |
+| `DELETE /contenidos/{id}`                               | ADMIN   | Elimina contenido                                                    |
 
 ### ms-guardados · puerto 8092
 
-| Método y ruta | Acceso | Descripción |
-|---|---|---|
-| `GET /guardados` | sesión | Mis guardados (el más reciente primero) |
-| `POST /guardados` | sesión | Guarda `{"contenidoId":3}` |
-| `PUT /guardados/{id}/nota` | sesión | Cambia la nota (máx. 120 caracteres) |
-| `DELETE /guardados/{id}` | sesión | Quita un guardado propio |
-| `DELETE /guardados/mios` | sesión | Quita todos mis guardados |
+| Método y ruta              | Acceso | Descripción                             |
+| -------------------------- | ------ | --------------------------------------- |
+| `GET /guardados`           | sesión | Mis guardados (el más reciente primero) |
+| `POST /guardados`          | sesión | Guarda `{"contenidoId":3}`              |
+| `PUT /guardados/{id}/nota` | sesión | Cambia la nota (máx. 120 caracteres)    |
+| `DELETE /guardados/{id}`   | sesión | Quita un guardado propio                |
+| `DELETE /guardados/mios`   | sesión | Quita todos mis guardados               |
 
 ### ms-intereses · puerto 8093
 
-| Método y ruta | Acceso | Descripción |
-|---|---|---|
-| `GET /intereses/mios` | sesión | Mi encuesta (`404` si aún no la respondo) |
-| `PUT /intereses/mios` | sesión | Crea o actualiza mi encuesta |
-| `GET /intereses/segmentos` | ADMIN | Totales por categoría, tipo de negocio, tamaño e invitaciones |
+| Método y ruta              | Acceso | Descripción                                                   |
+| -------------------------- | ------ | ------------------------------------------------------------- |
+| `GET /intereses/mios`      | sesión | Mi encuesta (`404` si aún no la respondo)                     |
+| `PUT /intereses/mios`      | sesión | Crea o actualiza mi encuesta                                  |
+| `GET /intereses/segmentos` | ADMIN  | Totales por categoría, tipo de negocio, tamaño e invitaciones |
 
 ### Formato de errores (igual en los 4)
 
-```json
+```
 {"error": "Revisa los datos ingresados", "campos": {"correo": "Correo inválido"}}
 ```
 
@@ -137,40 +136,40 @@ Las rutas protegidas requieren `Authorization: Bearer <token>`.
 ## Requisitos
 
 - JDK 17 o superior
-- Maven 3.9+ (o IntelliJ IDEA)
+- Maven 3.9+ (o el wrapper `./mvnw` incluido en cada servicio, o IntelliJ IDEA)
 - MySQL 8 (por ejemplo XAMPP)
 
 ## Configuración
 
-1. Crear las bases de datos y usuarios ejecutando una vez `crear-bases.sql` (cambia las claves `CLAVE_xxx`). Las tablas las crea Hibernate al arrancar.
-2. Definir las variables de entorno (hay plantillas `variables-entorno.ps1.ejemplo` y `variables-entorno.sh.ejemplo`):
+1. Crear las bases de datos y usuarios ejecutando una vez `db/crear-bases.sql` (cambia las claves `CLAVE_xxx`). Las tablas las crea Hibernate al arrancar.
+2. Definir las variables de entorno (la plantilla está en `.env.example`):
 
-| Variable | Servicio | Descripción |
-|---|---|---|
-| `JWT_SECRET` | los 4 | Secreto en base64 de al menos 32 bytes (`openssl rand -base64 48`). **Igual en los 4.** |
-| `USUARIOS_DB_PASSWORD` | ms-usuarios | Clave del usuario MySQL `mm_usuarios` |
-| `CONTENIDOS_DB_PASSWORD` | ms-contenidos | Clave de `mm_contenidos` |
-| `GUARDADOS_DB_PASSWORD` | ms-guardados | Clave de `mm_guardados` |
-| `INTERESES_DB_PASSWORD` | ms-intereses | Clave de `mm_intereses` |
-| `ADMIN_PASSWORD` | ms-usuarios | Clave del administrador (opcional) |
-| `CONTENIDOS_URL` | ms-guardados | URL de ms-contenidos (por defecto `http://localhost:8091`) |
+| Variable                 | Servicio      | Descripción                                                                             |
+| ------------------------ | ------------- | --------------------------------------------------------------------------------------- |
+| `JWT_SECRET`             | los 4         | Secreto en base64 de al menos 32 bytes (`openssl rand -base64 48`). **Igual en los 4.** |
+| `USUARIOS_DB_PASSWORD`   | ms-usuarios   | Clave del usuario MySQL `mm_usuarios`                                                   |
+| `CONTENIDOS_DB_PASSWORD` | ms-contenidos | Clave de `mm_contenidos`                                                                |
+| `GUARDADOS_DB_PASSWORD`  | ms-guardados  | Clave de `mm_guardados`                                                                 |
+| `INTERESES_DB_PASSWORD`  | ms-intereses  | Clave de `mm_intereses`                                                                 |
+| `ADMIN_PASSWORD`         | ms-usuarios   | Clave del administrador (opcional)                                                      |
+| `CONTENIDOS_URL`         | ms-guardados  | URL de ms-contenidos (por defecto `http://localhost:8091`)                              |
 
 Los secretos **no se suben al repositorio**.
 
 ## Cómo ejecutar el backend
 
-Con MySQL encendido y las variables cargadas, en este orden (una terminal por servicio):
+Con MySQL encendido y las variables cargadas (en PowerShell: `$env:JWT_SECRET = "..."`, etc.), en este orden (una terminal por servicio):
 
-```bash
-cd ms-usuarios    && mvn spring-boot:run   # 8090
-cd ms-contenidos  && mvn spring-boot:run   # 8091
-cd ms-guardados   && mvn spring-boot:run   # 8092
-cd ms-intereses   && mvn spring-boot:run   # 8093
+```
+cd ms-usuarios    && ./mvnw spring-boot:run   # 8090
+cd ms-contenidos  && ./mvnw spring-boot:run   # 8091
+cd ms-guardados   && ./mvnw spring-boot:run   # 8092
+cd ms-intereses   && ./mvnw spring-boot:run   # 8093
 ```
 
 Comprobar que están vivos:
 
-```bash
+```
 curl http://localhost:8090/api/v1/estado
 curl http://localhost:8091/api/v1/estado
 curl http://localhost:8092/api/v1/estado
@@ -181,7 +180,7 @@ curl http://localhost:8093/api/v1/estado
 
 Swagger de cada servicio: `http://localhost:<puerto>/doc/swagger-ui.html` (botón **Authorize** para pegar el token).
 
-```bash
+```
 # 1) Registro (devuelve el token)
 curl -X POST http://localhost:8090/api/v1/auth/registro -H "Content-Type: application/json" \
   -d '{"nombre":"Ana Perez","correo":"ana@correo.cl","telefono":"+56912345678","rutEmpresa":"12.345.678-5","tipoNegocio":"Panaderia","password":"abc123"}'
@@ -199,13 +198,17 @@ curl -X PUT http://localhost:8093/api/v1/intereses/mios -H "Authorization: Beare
   -d '{"tamanoNegocio":"PEQUENO","categorias":["Chocolatería"],"tiposPreferidos":["CURSO"],"aceptaInvitaciones":true}'
 ```
 
+Casos comprobados en Swagger: registro (201), registro repetido (409), RUT inválido (400 con `campos`), login, `GET /usuarios/me` con token (200), catálogo (14 contenidos) y filtro `?tipo=CURSO`.
+
 ## Uso desde la app Android
 
-| Dónde corre la app | URL base de ms-usuarios |
-|---|---|
-| Emulador de Android Studio | `http://10.0.2.2:8090/` |
-| Celular por USB | `adb reverse tcp:8090 tcp:8090` (y lo mismo con 8091, 8092, 8093) → `http://localhost:8090/` |
-| Celular por Wi-Fi | `http://<IP del PC>:8090/` (misma red) |
+La app consume hoy `ms-usuarios` (registro y login) y `ms-contenidos` (catálogo). `ms-guardados` y `ms-intereses` están listos en el backend y se pueden probar con Swagger, pero la app todavía no los llama.
+
+| Dónde corre la app         | URL base de ms-usuarios                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| Emulador de Android Studio | `http://10.0.2.2:8090/`                                                                      |
+| Celular por USB            | `adb reverse tcp:8090 tcp:8090` (y lo mismo con 8091) → `http://localhost:8090/`             |
+| Celular por Wi-Fi          | `http://<IP del PC>:8090/` (misma red)                                                       |
 
 Android bloquea HTTP sin cifrar: la app declara `android:usesCleartextTraffic="true"` (solo para desarrollo). Cada servicio usa su propio puerto, por lo que la app crea un cliente Retrofit por servicio y un interceptor que agrega el token a cada petición.
 
@@ -213,16 +216,16 @@ Android bloquea HTTP sin cifrar: la app declara `android:usesCleartextTraffic="t
 
 Se ejecutan dentro de cada servicio y **no necesitan base de datos** (usan Mockito):
 
-```bash
-cd ms-usuarios && mvn test
+```
+cd ms-usuarios && ./mvnw test
 ```
 
-| Servicio | Qué se prueba |
-|---|---|
-| ms-usuarios | Dígito verificador del RUT; registro con correo repetido (409) y RUT inválido (400); login incorrecto (401) |
-| ms-contenidos | Filtro por tipo y categoría; búsqueda sin tildes; orden; reglas de cursos, recetas y categorías |
-| ms-guardados | Contenido inexistente (404), duplicado (409), nota larga (400), catálogo caído (503), guardado ajeno (404) |
-| ms-intereses | Categoría inválida; sin encuesta (404); actualización sin duplicar; conteo de segmentos |
+| Servicio      | Qué se prueba                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| ms-usuarios   | Dígito verificador del RUT; registro con correo repetido (409) y RUT inválido (400); login incorrecto (401) |
+| ms-contenidos | Filtro por tipo y categoría; búsqueda sin tildes; orden; reglas de cursos, recetas y categorías             |
+| ms-guardados  | Contenido inexistente (404), duplicado (409), nota larga (400), catálogo caído (503), guardado ajeno (404)  |
+| ms-intereses  | Categoría inválida; sin encuesta (404); actualización sin duplicar; conteo de segmentos                     |
 
 ## Estructura del repositorio
 
@@ -238,9 +241,8 @@ cd ms-usuarios && mvn test
 │       ├── security/     JwtService, JwtFilter, SecurityConfig
 │       ├── exception/    errores y manejador global
 │       └── config/       datos de ejemplo y OpenAPI
-├── crear-bases.sql
-├── variables-entorno.ps1.ejemplo
-├── docs/                 guía de pruebas y conexión con la app
+├── db/                   crear-bases.sql
+├── .env.example          plantilla de variables de entorno
 └── README.md
 ```
 
@@ -248,5 +250,6 @@ cd ms-usuarios && mvn test
 
 - Los servicios se ejecutan en el computador local; no hay despliegue en la nube.
 - La comunicación es HTTP sin cifrar (solo desarrollo); en producción se usaría HTTPS.
+- La app aún no consume `ms-guardados` ni `ms-intereses`.
 - `ms-intereses` entrega totales de segmentación; el envío automático de invitaciones queda como mejora futura.
 - Las tablas se crean con `ddl-auto=update`; en producción se usarían migraciones (Flyway).
